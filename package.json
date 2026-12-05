@@ -1,0 +1,15 @@
+{
+  "name": "echo-knowledge-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Echo knowledge workspace with a local SQLite backend",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3"
+  }
+}
