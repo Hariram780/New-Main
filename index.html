@@ -85,12 +85,27 @@
           <form id="ask-form" autocomplete="off">
             <label for="question">Question or keyword query</label>
             <div class="ask-row">
+              <div class="query-attach-wrap">
+                <button type="button" id="query-attach" class="btn-ghost" aria-label="Attach to search" aria-expanded="false" aria-controls="query-menu">📎</button>
+                <div id="query-menu" class="query-menu is-hidden">
+                  <button type="button" data-accept="image/png,image/jpeg,image/webp">🖼 Image</button>
+                  <button type="button" data-accept=".eml,.txt" data-paste="Email">✉ Email</button>
+                  <button type="button" data-accept=".txt,.json" data-paste="Message">💬 Message</button>
+                  <button type="button" data-accept=".docx,.txt,.md">📄 Document</button>
+                  <button type="button" data-accept=".pdf">📕 PDF</button>
+                </div>
+                <input type="file" id="query-file" class="sr-only" multiple>
+              </div>
               <div class="input-wrap">
                 <input id="question" name="question" type="text" maxlength="240" placeholder="Search emails, PDFs, docs, messages, images, or notes...">
                 <button type="button" id="clear-question" class="icon-clear is-hidden" aria-label="Clear question" title="Clear question">×</button>
               </div>
               <button type="submit" class="btn-primary">Search</button>
             </div>
+            <div id="query-paste" class="is-hidden"><label for="query-paste-text">Paste email or message</label><textarea id="query-paste-text" maxlength="12000" rows="4"></textarea><button type="button" id="query-paste-add" class="btn-ghost">Attach text</button><button type="button" id="query-paste-browse" class="btn-ghost">Browse files</button></div>
+            <div id="query-files" aria-live="polite"></div>
+            <p id="query-status" class="help" role="status"></p>
+            <p class="help">PDFs and images are sent to Adaption for text extraction. Avoid attaching private information.</p>
           </form>
 
           <div class="examples-wrap">

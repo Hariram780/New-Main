@@ -759,8 +759,9 @@
 
     document.getElementById("ask-form").addEventListener("submit", function (event) {
       event.preventDefault();
-      ask(questionInput.value);
+      submitQueryAttachments();
     });
+    initQueryAttachments();
     questionInput.addEventListener("input", updateClearQuestion);
     clearQuestionBtn.addEventListener("click", function () {
       questionInput.value = "";
@@ -1422,6 +1423,56 @@
     questionInput.value = event.currentTarget.textContent.trim();
     updateClearQuestion();
     ask(questionInput.value);
+  }
+
+  var queryAttachments = [];
+  var queryBusy = false;
+  function initQueryAttachments() {
+    var menu = document.getElementById("query-menu"), toggle = document.getElementById("query-attach"), picker = document.getElementById("query-file"), paste = document.getElementById("query-paste"), kind = "Message";
+    function closeMenu() { menu.classList.add("is-hidden"); toggle.setAttribute("aria-expanded", "false"); }
+    toggle.onclick = function () { var open = menu.classList.toggle("is-hidden"); toggle.setAttribute("aria-expanded", String(!open)); };
+    document.addEventListener("click", function(e) { if (!e.target.closest(".query-attach-wrap")) closeMenu(); });
+    document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeMenu(); });
+    menu.querySelectorAll("button").forEach(function(b) { b.onclick = function() { picker.accept = b.dataset.accept; closeMenu(); if (b.dataset.paste) { kind = b.dataset.paste; paste.classList.remove("is-hidden"); document.getElementById("query-paste-text").focus(); } else { paste.classList.add("is-hidden"); picker.click(); } }; });
+    document.getElementById("query-paste-browse").onclick = function() { picker.click(); };
+    document.getElementById("query-paste-add").onclick = function() { var t = document.getElementById("query-paste-text"); if (t.value.trim() && addQueryAttachment({name: kind, text: t.value.trim()})) { t.value = ""; paste.classList.add("is-hidden"); } };
+    picker.onchange = function() { Array.from(picker.files).forEach(addQueryFile); picker.value = ""; };
+    var form = document.getElementById("ask-form");
+    form.addEventListener("dragover", function(e) { if (e.dataTransfer.types.includes("Files")) e.preventDefault(); });
+    form.addEventListener("drop", function(e) { if (e.dataTransfer.files.length) { e.preventDefault(); Array.from(e.dataTransfer.files).forEach(addQueryFile); } });
+    questionInput.addEventListener("paste", function(e) { var files = Array.from(e.clipboardData.files); if (files.length) { e.preventDefault(); files.forEach(addQueryFile); } });
+  }
+  function addQueryAttachment(a) {
+    if (queryBusy || queryAttachments.length >= 5) { document.getElementById("query-status").textContent = "Wait for search or keep at most five attachments."; return false; }
+    queryAttachments.push(a); renderQueryAttachments(); return true;
+  }
+  function addQueryFile(file) {
+    if (!/\.(pdf|png|jpe?g|webp|docx|txt|md|eml|json|log|csv)$/i.test(file.name) || file.size > 8*1024*1024 || !file.size) { document.getElementById("query-status").textContent = "Unsupported or empty file, or larger than 8 MB."; return; }
+    addQueryAttachment({name:file.name, file:file});
+  }
+  function renderQueryAttachments() {
+    var root = document.getElementById("query-files"); root.replaceChildren();
+    queryAttachments.forEach(function(a,i) { var chip = document.createElement("div"); chip.className = "query-chip"; var label = document.createElement("span"); label.textContent = a.name + (a.file ? " · " + formatBytes(a.file.size) : " · pasted text"); chip.append(label); var b = document.createElement("button"); b.type = "button"; b.textContent = "×"; b.setAttribute("aria-label", "Remove " + a.name); b.disabled = queryBusy; b.onclick = function() { queryAttachments.splice(i,1); renderQueryAttachments(); }; chip.append(b); root.append(chip); });
+  }
+  async function submitQueryAttachments() {
+    if (queryBusy) return;
+    if (!queryAttachments.length) { ask(questionInput.value); return; }
+    var status = document.getElementById("query-status"), button = document.querySelector("#ask-form button[type=submit]"), query = questionInput.value.trim();
+    queryBusy = true; button.disabled = true; renderQueryAttachments();
+    try {
+      var texts = [];
+      for (var a of queryAttachments) {
+        status.textContent = "Reading " + a.name + "…";
+        if (a.text) { texts.push(a.text); continue; }
+        if (/\.(txt|md|eml|json|log|csv)$/i.test(a.name)) { texts.push((await a.file.slice(0, 120000).text()).slice(0,12000)); continue; }
+        var data = await new Promise(function(resolve,reject) { var r = new FileReader(); r.onload = function() { resolve(r.result); }; r.onerror = reject; r.readAsDataURL(a.file); });
+        var res = await fetch("/api/query-extract", {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:a.name,data:String(data).split(",")[1]})});
+        var result = await res.json(); if (!res.ok) throw new Error(result.error || "Extraction failed."); texts.push(result.text);
+      }
+      var combined = [query].concat(texts).join(" ").trim(); if (!combined) throw new Error("No searchable text found.");
+      var ranked = rankNotes(combined, notes, null, askScope); renderComparison(ranked, "ask"); revealAnswer();
+      status.textContent = "Searched workspace using " + texts.length + " attachment(s).";
+    } catch(e) { status.textContent = e.message || "Attachment search failed."; } finally { queryBusy = false; button.disabled = false; renderQueryAttachments(); }
   }
 
   function ask(text) {
