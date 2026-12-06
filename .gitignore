@@ -6,3 +6,5 @@ Datasets/
 data/
 .env
 *.sqlite*
+
+*.discovery-backup
