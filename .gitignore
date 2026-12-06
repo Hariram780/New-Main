@@ -8,3 +8,5 @@ data/
 *.sqlite*
 
 *.discovery-backup
+
+styles.css.bak
