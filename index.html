@@ -1,12 +1,12 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Echo · Knowledge Workspace</title>
+  <title>Echo Â· Knowledge Workspace</title>
   <meta name="description" content="Echo web application frontend for searching and connecting emails, documents, PDFs, messages, images, and notes.">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="echo-modern.css">
+  
 </head>
 <body>
   <a class="skip" href="#question">Skip to search</a>
@@ -31,7 +31,7 @@
         <div class="mast-actions">
           <a href="#capture-section" class="btn-primary btn-sm link-btn">+ Add item</a>
           <button type="button" id="theme-toggle" class="btn-ghost btn-sm" aria-pressed="false" title="Toggle light or dark theme">
-            <span class="theme-icon" aria-hidden="true">◐</span>
+            <span class="theme-icon" aria-hidden="true">â—</span>
             <span id="theme-label">Dark mode</span>
           </button>
         </div>
@@ -87,19 +87,19 @@
             <label for="question">Question or keyword query</label>
             <div class="ask-row">
               <div class="query-attach-wrap">
-                <button type="button" id="query-attach" class="btn-ghost" aria-label="Attach to search" aria-expanded="false" aria-controls="query-menu">📎</button>
+                <button type="button" id="query-attach" class="btn-ghost" aria-label="Attach to search" aria-expanded="false" aria-controls="query-menu">ðŸ“Ž</button>
                 <div id="query-menu" class="query-menu is-hidden">
-                  <button type="button" data-accept="image/png,image/jpeg,image/webp">🖼 Image</button>
-                  <button type="button" data-accept=".eml,.txt" data-paste="Email">✉ Email</button>
-                  <button type="button" data-accept=".txt,.json" data-paste="Message">💬 Message</button>
-                  <button type="button" data-accept=".docx,.txt,.md">📄 Document</button>
-                  <button type="button" data-accept=".pdf">📕 PDF</button>
+                  <button type="button" data-accept="image/png,image/jpeg,image/webp">ðŸ–¼ Image</button>
+                  <button type="button" data-accept=".eml,.txt" data-paste="Email">âœ‰ Email</button>
+                  <button type="button" data-accept=".txt,.json" data-paste="Message">ðŸ’¬ Message</button>
+                  <button type="button" data-accept=".docx,.txt,.md">ðŸ“„ Document</button>
+                  <button type="button" data-accept=".pdf">ðŸ“• PDF</button>
                 </div>
                 <input type="file" id="query-file" class="sr-only" multiple>
               </div>
               <div class="input-wrap">
                 <input id="question" name="question" type="text" maxlength="240" placeholder="Search emails, PDFs, docs, messages, images, or notes...">
-                <button type="button" id="clear-question" class="icon-clear is-hidden" aria-label="Clear question" title="Clear question">×</button>
+                <button type="button" id="clear-question" class="icon-clear is-hidden" aria-label="Clear question" title="Clear question">Ã—</button>
               </div>
               <button type="submit" class="btn-primary">Search</button>
             </div>
@@ -193,7 +193,7 @@
 
         <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Upload or drop a file such as PDF, document, email, or image">
           <input id="capture-file" type="file" accept=".pdf,.doc,.docx,.txt,.md,.csv,.eml,.json,.png,.jpg,.jpeg,.webp,.gif,.svg,image/*,application/pdf,text/*" class="sr-only">
-          <div class="drop-icon" aria-hidden="true">⇪</div>
+          <div class="drop-icon" aria-hidden="true">â‡ª</div>
           <p class="drop-title">Drop PDF, Doc, Email (.eml), or Image</p>
           <p class="drop-sub">or <span class="drop-link">browse files</span> to attach &amp; auto-fill</p>
         </div>
@@ -315,7 +315,7 @@
             <select id="sort-order">
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
-              <option value="title">Title A–Z</option>
+              <option value="title">Title Aâ€“Z</option>
             </select>
 
             <button type="button" id="filter-pinned" class="chip-toggle" aria-pressed="false">Pinned</button>
@@ -331,7 +331,7 @@
     </main>
 
     <footer class="foot">
-      <p>Echo Knowledge Workspace · Supports Emails, Messages, Docs, PDFs, Images, and Notes.</p>
+      <p>Echo Knowledge Workspace Â· Supports Emails, Messages, Docs, PDFs, Images, and Notes.</p>
     </footer>
   </div>
 
@@ -393,3 +393,5 @@
   <script src="forgotten-discovery.js"></script>
 </body>
 </html>
+
+
